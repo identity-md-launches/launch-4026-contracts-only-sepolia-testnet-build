@@ -130,6 +130,7 @@ contract PaymentsTest is Fixtures {
     }
 
     function test_CreditDuringSettlementRejectsMintAndRetryCanClearDust() public {
+        _verify(alice, _proof(), PACK, "");
         vm.etch(SAFE, type(CreditDuringPayment).runtimeCode);
         uint256 before = address(this).balance;
         vm.expectRevert(EinCollection.TreasuryPaymentFailed.selector);
@@ -149,6 +150,7 @@ contract PaymentsTest is Fixtures {
     function test_TreasuryRejectionRollsBackProofRootChildMaskSupplyAndPayment() public {
         uint256 token = _root(7);
         _configure(7);
+        _verify(alice, _proof(), PACK, "");
         vm.etch(SAFE, type(RejectPayment).runtimeCode);
         uint256 before = alice.balance;
         vm.startPrank(alice);
@@ -176,12 +178,14 @@ contract PaymentsTest is Fixtures {
 
     function test_RejectedERC721DeliveryLeavesNothingReserved() public {
         bytes memory invalid = abi.encodeWithSelector(IERC721Errors.ERC721InvalidReceiver.selector, address(this));
+        _verify(address(this), _proof(), PACK, "");
         vm.expectRevert(invalid);
         paper.mint{value: PRICE}(address(this), _id(ROOT), _proof(), PACK, "");
         vm.expectRevert(invalid);
         tiles.mint{value: PRICE}(address(this), 7, 0, 1);
         vm.expectRevert(abi.encodeWithSelector(IERC721Errors.ERC721InvalidReceiver.selector, address(0)));
         tiles.mint{value: PRICE}(address(0), 7, 0, 1);
+        _verify(address(0), _proof(), PACK, "");
         vm.expectRevert(abi.encodeWithSelector(IERC721Errors.ERC721InvalidReceiver.selector, address(0)));
         paper.mint{value: PRICE}(address(0), _id(ROOT), _proof(), PACK, "");
         assertEq(paper.totalSupply() + tiles.totalSupply(), 0);
@@ -218,6 +222,7 @@ contract PaymentsTest is Fixtures {
         CallbackProbe receiver = new CallbackProbe();
         vm.deal(address(receiver), 4 * PRICE);
         receiver.arm(_nextPaper(), PRICE);
+        _verify(address(receiver), _proof(), PACK, "");
         paper.mint{value: PRICE}(address(receiver), _id(ROOT), _proof(), PACK, "");
         _assertGuarded(receiver);
         assertEq(paper.totalSupply(), 1);

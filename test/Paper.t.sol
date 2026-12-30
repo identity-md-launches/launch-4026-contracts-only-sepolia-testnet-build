@@ -82,6 +82,7 @@ contract PaperTest is Fixtures {
         string memory errata
     ) public {
         uint256 id = _id(p.merkle);
+        _verify(alice, p, pack, errata);
         vm.prank(bob);
         IEinPaperProofNFT(address(paper)).mint{value: PRICE}(alice, id, p, pack, errata);
         assertEq(paper.correctionsURI(id), errata);
@@ -112,6 +113,9 @@ contract PaperTest is Fixtures {
         vm.expectRevert(EinPaperProofNFT.WrongTokenId.selector);
         paper.mint{value: PRICE}(alice, wrong, p, PACK, "");
         assertEq(paper.totalSupply(), 0);
+        _verify(alice, p, PACK, "");
+        vm.expectRevert(EinPaperProofNFT.WrongTokenId.selector);
+        paper.mint{value: PRICE}(alice, wrong, p, PACK, "");
         paper.mint{value: PRICE}(alice, id, p, PACK, "");
         vm.expectRevert(EinPaperProofNFT.WrongTokenId.selector);
         paper.mint{value: PRICE}(bob, wrong, p, PACK, "");

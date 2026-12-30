@@ -1,58 +1,76 @@
 No files changed, compilation skipped
 
 Ran 7 tests for test/Collections.t.sol:CollectionsTest
-[PASS] testFuzz_ExactRoyalty(uint256,uint256) (runs: 512, μ: 21804, ~: 21804)
-[PASS] test_ConstructorRejectsMissingHouse() (gas: 266191)
-[PASS] test_ExplicitPricesAreIndependent() (gas: 4933667)
-[PASS] test_FlagsDefaultOffOnlyHolderMayOptInAndTransfersResetBoth() (gas: 1097991)
-[PASS] test_InitialConditionsAndInterfaces() (gas: 168845)
-[PASS] test_RoyaltyRoundingAndUint256Boundary() (gas: 150394)
-[PASS] test_TwoStepTransferLeavesAllPaymentsAndRoyaltiesWithHouse() (gas: 818849)
-Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 29.96ms (28.11ms CPU time)
+[PASS] testFuzz_ExactRoyalty(uint256,uint256) (runs: 512, μ: 21782, ~: 21782)
+[PASS] test_ConstructorRejectsMissingHouse() (gas: 279811)
+[PASS] test_ExplicitPricesAreIndependent() (gas: 5163170)
+[PASS] test_FlagsDefaultOffOnlyHolderMayOptInAndTransfersResetBoth() (gas: 1147806)
+[PASS] test_InitialConditionsAndInterfaces() (gas: 168802)
+[PASS] test_RoyaltyRoundingAndUint256Boundary() (gas: 150240)
+[PASS] test_TwoStepTransferLeavesAllPaymentsAndRoyaltiesWithHouse() (gas: 893607)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 37.30ms (35.91ms CPU time)
 
 Ran 1 test for test/Deployment.t.sol:DeploymentTest
-[PASS] test_BothCreate2DeploymentsOnEmptyChain() (gas: 10104163)
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 35.36ms (35.21ms CPU time)
+[PASS] test_BothCreate2DeploymentsOnEmptyChain() (gas: 10581675)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 32.67ms (32.55ms CPU time)
 
 Ran 3 tests for test/Account.t.sol:AccountTest
 [PASS] testFuzz_CanonicalPredictionUsesExactTupleAndSurvivesTransfer(uint64) (runs: 512, μ: 380476, ~: 380449)
 [PASS] test_ImplementationCodeMustStillExistAtUse() (gas: 237672)
 [PASS] test_OnlyOwnerCanBindImplementationOnceAndItMustHaveCode() (gas: 466301)
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 158.68ms (157.09ms CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 145.29ms (142.87ms CPU time)
+
+Ran 3 tests for test/TileTrust.t.sol:TileTrustTest
+[PASS] test_AnyoneMayRootMintAPublishedNeighbourWhichClosesThatSlotAtNoCostToTheHolder() (gas: 1199509)
+[PASS] test_HolderThatCannotReceiveERC721CannotExpandAndKeepsItsPayment() (gas: 625404)
+[PASS] test_RenouncedOwnerFreezesUnpublishedRowsButNotRootIssuance() (gas: 734793)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 2.49ms (1.49ms CPU time)
+
+Ran 9 tests for test/PaperVerification.t.sol:PaperVerificationTest
+[PASS] testFuzz_ChangingAnyOneFieldIsRefused((bytes32,bytes32,bytes32,uint32,uint8),string,string,uint8,uint256) (runs: 512, μ: 549702, ~: 554003)
+[PASS] testFuzz_CommitmentIsTheAbiEncodingOfTheWholeRecord(address,(bytes32,bytes32,bytes32,uint32,uint8),string,string) (runs: 512, μ: 9954, ~: 9957)
+[PASS] test_ForgedRecordIsRefusedAndTheGenuineOneIsStillRecorded() (gas: 796217)
+[PASS] test_FrontRunnerCanOnlyPayForTheVerifiedEdition() (gas: 521623)
+[PASS] test_OnlyCurrentOwnerVerifiesAndEachWriteIsLogged() (gas: 634641)
+[PASS] test_OwnerMayCorrectOrWithdrawBeforeMintAndNeverAfter() (gas: 754235)
+[PASS] test_RenouncedOwnerLeavesVerifiedRootsMintableAndClosesTheRest() (gas: 496280)
+[PASS] test_UnverifiedPublicRootCannotBeTakenByFirstCaller() (gas: 129305)
+[PASS] test_VerificationIsPerRootAndDoesNotCarryToAnother() (gas: 235266)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 205.57ms (204.19ms CPU time)
 
 Ran 6 tests for test/Tiles.t.sol:NeighboursTest
-[PASS] testFuzz_RejectUnrelatedChildEvenWhenFree(uint8,uint64) (runs: 512, μ: 361695, ~: 361690)
+[PASS] testFuzz_RejectUnrelatedChildEvenWhenFree(uint8,uint64) (runs: 512, μ: 361696, ~: 361690)
 [PASS] test_EveryPossibleBoundaryMaskDecodesInSlotOrder() (gas: 3927963)
 [PASS] test_LargestParentAndZeroChildPreserveBothIds() (gas: 448648)
 [PASS] test_RejectMalformedRowsAndAllowRetry() (gas: 380651)
 [PASS] test_SparseBoundaryHasMissingSlotsAndARealZeroNeighbour() (gas: 706737)
 [PASS] test_WriteOnceOnlyOwnerAndNoExpansionWithoutRow() (gas: 412231)
-Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 195.83ms (194.76ms CPU time)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 144.49ms (143.65ms CPU time)
 
 Ran 5 tests for test/Paper.t.sol:PaperTest
-[PASS] testFuzz_AllProofFieldsAndUrisSurviveTransferAndDuplicateAttempt((bytes32,bytes32,bytes32,uint32,uint8),string,string) (runs: 512, μ: 557691, ~: 562011)
-[PASS] testFuzz_RejectWrongIdBeforeOrAfterMint(bytes32,uint256) (runs: 512, μ: 432925, ~: 433262)
-[PASS] test_CorrectionsUpdateOnlyErrataAndEmit4906() (gas: 615602)
-[PASS] test_HolderOperatorAndPendingOwnerCannotWrite() (gas: 626848)
-[PASS] test_MissingPaperHasNoMetadataAndCannotBePrewritten() (gas: 87791)
-Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 286.69ms (283.93ms CPU time)
+[PASS] testFuzz_AllProofFieldsAndUrisSurviveTransferAndDuplicateAttempt((bytes32,bytes32,bytes32,uint32,uint8),string,string) (runs: 512, μ: 603845, ~: 608690)
+[PASS] testFuzz_RejectWrongIdBeforeOrAfterMint(bytes32,uint256) (runs: 512, μ: 519605, ~: 520174)
+[PASS] test_CorrectionsUpdateOnlyErrataAndEmit4906() (gas: 665114)
+[PASS] test_HolderOperatorAndPendingOwnerCannotWrite() (gas: 673990)
+[PASS] test_MissingPaperHasNoMetadataAndCannotBePrewritten() (gas: 87747)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 247.25ms (247.39ms CPU time)
 
 Ran 9 tests for test/Payments.t.sol:PaymentsTest
-[PASS] testFuzz_AllPaidEntrypointsRejectAnyOtherPrice(uint96) (runs: 512, μ: 463769, ~: 464162)
-[PASS] test_CreditDuringSettlementRejectsMintAndRetryCanClearDust() (gas: 655974)
-[PASS] test_ExactPriceBoundaries() (gas: 823404)
-[PASS] test_ReceiveAndUnknownSelectorsAlwaysRevert() (gas: 224067)
-[PASS] test_ReceiverCannotNestPaperMintOrExpandDuringTileMintOrExpansion() (gas: 2012190)
-[PASS] test_RejectedERC721DeliveryLeavesNothingReserved() (gas: 2052096)
-[PASS] test_TreasuryCannotReenterEitherCollectionDuringSettlement() (gas: 1099433)
-[PASS] test_TreasuryRejectionRollsBackProofRootChildMaskSupplyAndPayment() (gas: 1403705)
-[PASS] test_UnsolicitedCreditsCannotBlockMintOrExpansion() (gas: 700344)
-Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 253.97ms (257.60ms CPU time)
+[PASS] testFuzz_AllPaidEntrypointsRejectAnyOtherPrice(uint96) (runs: 512, μ: 463828, ~: 464221)
+[PASS] test_CreditDuringSettlementRejectsMintAndRetryCanClearDust() (gas: 757883)
+[PASS] test_ExactPriceBoundaries() (gas: 823581)
+[PASS] test_ReceiveAndUnknownSelectorsAlwaysRevert() (gas: 224089)
+[PASS] test_ReceiverCannotNestPaperMintOrExpandDuringTileMintOrExpansion() (gas: 2062301)
+[PASS] test_RejectedERC721DeliveryLeavesNothingReserved() (gas: 2214568)
+[PASS] test_TreasuryCannotReenterEitherCollectionDuringSettlement() (gas: 1174165)
+[PASS] test_TreasuryRejectionRollsBackProofRootChildMaskSupplyAndPayment() (gas: 1544615)
+[PASS] test_UnsolicitedCreditsCannotBlockMintOrExpansion() (gas: 754510)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 141.47ms (140.77ms CPU time)
 
 Ran 10 tests for test/Tiles.t.sol:TilesTest
 [PASS] testFuzz_AllInvalidSlotsRevert(uint8) (runs: 512, μ: 342765, ~: 342773)
-[PASS] testFuzz_RejectHighIdsForMintsAndChildren(uint64) (runs: 512, μ: 391804, ~: 391961)
-[PASS] testFuzz_RootIsUniqueAfterTransferAndInvalidMasksRevert(uint64,uint8) (runs: 512, μ: 335267, ~: 337420)
+[PASS] testFuzz_RejectHighIdsForMintsAndChildren(uint64) (runs: 512, μ: 391812, ~: 391961)
+[PASS] testFuzz_RootIsUniqueAfterTransferAndInvalidMasksRevert(uint64,uint8) (runs: 512, μ: 335337, ~: 337438)
 [PASS] test_CannotPreloadSlotsOrInventParents() (gas: 311098)
 [PASS] test_CapIsExclusiveAndZeroIsARealTile() (gas: 414044)
 [PASS] test_ChildCanExpandAfterIndependentTransfer() (gas: 779361)
@@ -60,7 +78,7 @@ Ran 10 tests for test/Tiles.t.sol:TilesTest
 [PASS] test_NonexistentTokenCannotAliasATileByTruncation() (gas: 226580)
 [PASS] test_OccupiedChildNeverConsumesASecondParentsBit() (gas: 914379)
 [PASS] test_OperatorAndFormerHolderCannotExpand() (gas: 633633)
-Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 202.57ms (394.31ms CPU time)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 148.15ms (313.01ms CPU time)
 
 Ran 1 test for test/invariant/Collections.invariant.t.sol:CollectionsInvariantTest
 [PASS]
@@ -90,6 +108,6 @@ CollectionsInvariantTest invariants:
 | SequenceHandler | rejectPaper     | 1009  | 0       | 0        |
 ╰-----------------+-----------------+-------+---------+----------╯
 
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 14.47s (14.46s CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 9.66s (9.65s CPU time)
 
-Ran 8 test suites in 14.49s (15.63s CPU time): 42 tests passed, 0 failed, 0 skipped (42 total tests)
+Ran 10 test suites in 9.66s (10.76s CPU time): 54 tests passed, 0 failed, 0 skipped (54 total tests)

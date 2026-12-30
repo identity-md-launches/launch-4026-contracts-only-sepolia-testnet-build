@@ -13,6 +13,10 @@ remappings = [
     "ein/=lib/ein/"
 ]
 
+# Vendored inputs are pinned by content. Never reformat them.
+[fmt]
+ignore = ["lib/**/*"]
+
 [profile.default.fuzz]
 runs = 512
 

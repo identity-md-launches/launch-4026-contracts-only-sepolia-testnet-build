@@ -1,12 +1,12 @@
 No files changed, compilation skipped
 
 Ran 1 test for test/Deployment.t.sol:DeploymentTest
-[PASS] test_BothCreate2DeploymentsOnEmptyChain() (gas: 10104163)
+[PASS] test_BothCreate2DeploymentsOnEmptyChain() (gas: 10581675)
 Logs:
   Constructor arguments for each collection: 0x000000000000000000000000293a101c65a367263141e0f354f1c6fcd190cef30000000000000000000000000000000000000000000000000011c37937e08000
-  EinPaperProofNFT local runtime keccak256: 0xbf794ffcc8587a505958063375c2a287e0bb9dc119c817bed505b343dbcc4eec
+  EinPaperProofNFT local runtime keccak256: 0xfada5ea902d3a084a722114d4020aa52b9240020373609f7d4a66d1c5c58d960
   EinTileBaseV2 local runtime keccak256: 0xff8608d6681057fb731bbae735de10281f9fbd831f834b1ec3703117b828a409
 
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 36.45ms (34.02ms CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 28.30ms (27.96ms CPU time)
 
-Ran 1 test suite in 38.03ms (36.45ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+Ran 1 test suite in 28.91ms (28.30ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

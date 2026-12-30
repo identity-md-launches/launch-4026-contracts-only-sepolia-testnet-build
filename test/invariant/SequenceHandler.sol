@@ -36,6 +36,7 @@ contract SequenceHandler is Test {
     }
 
     mapping(bytes32 root => Edition) private editions;
+    mapping(bytes32 root => bytes32) private commitments;
     bytes32[] private roots;
     mapping(uint64 id => Place) private places;
     uint64[] private minted;
@@ -80,12 +81,41 @@ contract SequenceHandler is Test {
             IEinPaperProofNFT.Proof(root, lean, keccak256(abi.encode(count)), count, axioms);
         string memory pack = string.concat("ein://", vm.toString(root));
         bool duplicate = editions[root].holder != address(0);
+        if (!duplicate) _verifyAgainstForgeries(recipient, p, pack);
         if (duplicate) vm.expectRevert(EinPaperProofNFT.PaperAlreadyMinted.selector);
         vm.prank(_other(recipient));
         paper.mint{value: PRICE}(recipient, _id(root), p, pack, "");
         if (duplicate) return;
         editions[root] = Edition(recipient, keccak256(abi.encode(p)), keccak256(bytes(pack)), keccak256(""));
         roots.push(root);
+    }
+
+    /// @dev No payload reaches storage before the House commits to it, and only that payload afterwards.
+    function _verifyAgainstForgeries(address recipient, IEinPaperProofNFT.Proof memory p, string memory pack) private {
+        uint256 id = _id(p.merkle);
+        bytes32 commitment = paper.paperCommitment(recipient, p, pack, "");
+        vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, recipient));
+        vm.prank(recipient);
+        paper.verifyPaper(p.merkle, commitment);
+        vm.expectRevert(EinPaperProofNFT.PaperNotVerified.selector);
+        vm.prank(recipient);
+        paper.mint{value: PRICE}(recipient, id, p, pack, "");
+
+        vm.prank(house);
+        paper.verifyPaper(p.merkle, commitment);
+        commitments[p.merkle] = commitment;
+        IEinPaperProofNFT.Proof memory forged =
+            IEinPaperProofNFT.Proof(p.merkle, ~p.lean, p.imdTx, p.theorems, p.axiomClass);
+        vm.startPrank(_other(recipient));
+        vm.expectRevert(EinPaperProofNFT.PaperMismatch.selector);
+        paper.mint{value: PRICE}(recipient, id, forged, pack, "");
+        vm.expectRevert(EinPaperProofNFT.PaperMismatch.selector);
+        paper.mint{value: PRICE}(_other(recipient), id, p, pack, "");
+        vm.expectRevert(EinPaperProofNFT.PaperMismatch.selector);
+        paper.mint{value: PRICE}(recipient, id, p, "ipfs://junk", "");
+        vm.expectRevert(EinPaperProofNFT.PaperMismatch.selector);
+        paper.mint{value: PRICE}(recipient, id, p, pack, "ipfs://fake-errata");
+        vm.stopPrank();
     }
 
     function rejectPaper(uint256 seed, bool wrongId) external {
@@ -228,6 +258,7 @@ contract SequenceHandler is Test {
             assertEq(keccak256(bytes(paper.packURI(id))), model.packDigest);
             assertEq(keccak256(bytes(paper.correctionsURI(id))), model.correctionsDigest);
             assertEq(paper.ownerOf(id), model.holder);
+            assertEq(paper.verifiedCommitment(root), commitments[root]);
         }
     }
 

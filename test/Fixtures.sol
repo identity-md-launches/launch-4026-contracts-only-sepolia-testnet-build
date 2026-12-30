@@ -34,8 +34,18 @@ abstract contract Fixtures is Test {
         return uint256(keccak256(abi.encode(root)));
     }
 
+    /// @dev The House records the one record a root may be minted with.
+    function _verify(address to, IEinPaperProofNFT.Proof memory p, string memory pack, string memory corrections)
+        internal
+    {
+        bytes32 commitment = paper.paperCommitment(to, p, pack, corrections);
+        vm.prank(paper.owner());
+        paper.verifyPaper(p.merkle, commitment);
+    }
+
     function _paper() internal returns (uint256 id) {
         id = _id(ROOT);
+        _verify(alice, _proof(), PACK, "");
         paper.mint{value: PRICE}(alice, id, _proof(), PACK, "");
     }
 

@@ -50,6 +50,7 @@ contract CollectionsTest is Fixtures {
         tiles = new EinTileBaseV2(SAFE, 13);
         assertEq(paper.mintPrice(), 7);
         assertEq(tiles.mintPrice(), 13);
+        _verify(alice, _proof(), PACK, "");
         paper.mint{value: 7}(alice, _id(ROOT), _proof(), PACK, "");
         tiles.mint{value: 13}(alice, 12, 0, 1);
         _configure(12);
