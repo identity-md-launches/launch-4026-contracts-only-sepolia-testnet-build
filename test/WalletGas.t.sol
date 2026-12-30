@@ -58,7 +58,9 @@ contract WalletGasTest is Fixtures, WalletGas {
     }
 
     function test_PaperMint() public {
+        _verify(alice, _proof(), PACK, "ipfs://errata");
         assertSameAtWalletGas(alice, address(paper), PRICE, _paperCall(alice));
+        _verify(address(receiver), _proof(), PACK, "ipfs://errata");
         assertSameAtWalletGas(alice, address(paper), PRICE, _paperCall(address(receiver)));
     }
 

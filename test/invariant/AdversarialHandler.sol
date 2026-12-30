@@ -23,7 +23,8 @@ contract Hostile is IERC721Receiver {
         ++attempts;
         uint256 price = 0.005 ether;
         IEinPaperProofNFT.Proof memory p;
-        p.merkle = bytes32(attempts);
+        // The handler has the owner verify these roots for 0xBEEF, so only the guard stands in the way.
+        p.merkle = bytes32(1 + attempts % 32);
         uint256 id = uint256(keccak256(abi.encode(p.merkle)));
         // Whichever collection is calling, one of these is a complete and payable mint in it.
         (bool a,) =
@@ -66,8 +67,20 @@ contract AdversarialHandler is Test {
     uint256 public credited;
     mapping(address collection => uint256) public pendingCredit;
 
+    struct Record {
+        address to;
+        bytes32 lean;
+        uint32 theorems;
+        uint8 axioms;
+    }
+
+    string private constant ERRATA = "first errata";
+    mapping(bytes32 merkle => bytes32) private commitment;
+    mapping(bytes32 merkle => Record) private record;
+
     uint256[] private papers;
     mapping(uint256 id => address) private paperHolder;
+    mapping(uint256 id => address) private mintedTo;
     mapping(uint256 id => bytes32) private proofDigest;
     mapping(uint256 id => bytes32) private errataDigest;
 
@@ -98,6 +111,12 @@ contract AdversarialHandler is Test {
             vm.deal(actors[i], 1_000_000 ether);
         }
         owners[address(paper)] = owners[address(tiles)] = house_;
+        for (uint256 k = 1; k <= 32; ++k) {
+            IEinPaperProofNFT.Proof memory p;
+            p.merkle = bytes32(k);
+            vm.prank(house_);
+            paper.verifyPaper(p.merkle, keccak256(abi.encode(address(0xBEEF), p, "", "")));
+        }
     }
 
     // ---- helpers ----
@@ -150,16 +169,63 @@ contract AdversarialHandler is Test {
 
     // ---- actions ----
 
+    function _merkle(uint256 rootSeed) private pure returns (bytes32) {
+        return keccak256(abi.encode("root", rootSeed % ROOTS));
+    }
+
+    /// @dev The record as the spec defines it: recipient, the whole proof tuple, pack URI and first errata.
+    function _commit(address to, IEinPaperProofNFT.Proof memory p) private pure returns (bytes32) {
+        return keccak256(abi.encode(to, p, vm.toString(p.lean), ERRATA));
+    }
+
+    /// @dev The owner records, replaces or withdraws a root's record; anyone else, or any write after mint, fails.
+    function verifyPaper(uint256 rootSeed, uint256 who, bytes32 lean, uint32 theorems, uint8 axioms, bool byOwner)
+        external
+    {
+        who = _mix(who);
+        IEinPaperProofNFT.Proof memory p = IEinPaperProofNFT.Proof(_merkle(rootSeed), lean, ~lean, theorems, axioms);
+        address to = _pick(who >> 8);
+        bytes32 c = who % 8 == 0 ? bytes32(0) : _commit(to, p);
+        address owner = owners[address(paper)];
+        address caller = byOwner ? owner : _pick(who >> 16);
+        bool issued = paperHolder[uint256(keccak256(abi.encode(p.merkle)))] != address(0);
+        vm.recordLogs();
+        vm.prank(caller);
+        (bool ok,) = address(paper).call(abi.encodeCall(EinPaperProofNFT.verifyPaper, (p.merkle, c)));
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        _outcome("verifyPaper", ok, caller == owner && !issued);
+        assertEq(logs.length, ok ? 1 : 0);
+        if (!ok) return;
+        assertEq(logs[0].topics[0], EinPaperProofNFT.PaperVerified.selector);
+        assertEq(logs[0].topics[1], p.merkle);
+        assertEq(logs[0].data, abi.encode(c));
+        commitment[p.merkle] = c;
+        record[p.merkle] = Record(to, lean, theorems, axioms);
+    }
+
     function mintPaper(uint256 who, uint256 rootSeed, bytes32 lean, uint32 theorems, uint8 axioms, uint256 seed)
         external
     {
         (who, seed) = (_mix(who), _mix(seed));
-        IEinPaperProofNFT.Proof memory p =
-            IEinPaperProofNFT.Proof(keccak256(abi.encode("root", rootSeed % ROOTS)), lean, ~lean, theorems, axioms);
+        bytes32 merkle = _merkle(rootSeed);
+        address to = _pick(who >> 8);
+        // Mostly the record the owner verified, as an honest minter submits it; otherwise exactly as drawn.
+        if (commitment[merkle] != 0 && (seed >> 96) % 4 != 0) {
+            Record memory r = record[merkle];
+            (to, lean, theorems, axioms) = (r.to, r.lean, r.theorems, r.axioms);
+            // One field in four of those is then changed by one bit.
+            uint256 tamper = (seed >> 104) % 16;
+            if (tamper == 1) theorems ^= 1;
+            if (tamper == 2) axioms ^= 1;
+            if (tamper == 3) to = to == actors[0] ? actors[1] : actors[0];
+            if (tamper == 4) lean ^= bytes32(uint256(1));
+        }
+        IEinPaperProofNFT.Proof memory p = IEinPaperProofNFT.Proof(merkle, lean, ~lean, theorems, axioms);
         uint256 id = uint256(keccak256(abi.encode(p.merkle)));
         bool wrongId = (seed >> 128) % 8 == 0;
         if (wrongId) id ^= 1 << (seed >> 248);
-        _mintPaper(actors[who % 4], _pick(who >> 8), id, p, _value(seed), wrongId);
+        bool matches = commitment[merkle] != 0 && commitment[merkle] == _commit(to, p);
+        _mintPaper(actors[who % 4], to, id, p, _value(seed), !wrongId && matches);
     }
 
     function _mintPaper(
@@ -168,18 +234,18 @@ contract AdversarialHandler is Test {
         uint256 id,
         IEinPaperProofNFT.Proof memory p,
         uint256 value,
-        bool wrongId
+        bool verified
     ) private {
         string memory uri = vm.toString(p.lean);
-        bool expected = !wrongId && paperHolder[id] == address(0) && value == PRICE && _accepts(to) && !house.refuses();
-        bytes memory data = abi.encodeCall(IEinPaperProofNFT.mint, (to, id, p, uri, "first errata"));
+        bool expected = verified && paperHolder[id] == address(0) && value == PRICE && _accepts(to) && !house.refuses();
+        bytes memory data = abi.encodeCall(IEinPaperProofNFT.mint, (to, id, p, uri, ERRATA));
         bool ok = _pay(paper, payer, value, data);
         _outcome("mintPaper", ok, expected);
         if (!ok) return;
         papers.push(id);
-        paperHolder[id] = to;
+        paperHolder[id] = mintedTo[id] = to;
         proofDigest[id] = keccak256(abi.encode(p, uri));
-        errataDigest[id] = keccak256("first errata");
+        errataDigest[id] = keccak256(bytes(ERRATA));
     }
 
     function mintTile(uint256 who, uint256 placeSeed, uint256 seed) external {
@@ -404,6 +470,15 @@ contract AdversarialHandler is Test {
             assertEq(keccak256(bytes(paper.correctionsURI(id))), errataDigest[id]);
             assertEq(paper.ownerOf(id), paperHolder[id]);
             _assertFlags(paper, id);
+        }
+        // A minted paper is exactly its verified record, and that record never moves afterwards.
+        for (uint256 i; i < ROOTS; ++i) {
+            bytes32 merkle = _merkle(i);
+            assertEq(paper.verifiedCommitment(merkle), commitment[merkle]);
+            uint256 id = uint256(keccak256(abi.encode(merkle)));
+            if (paperHolder[id] == address(0)) continue;
+            assertEq(_commit(mintedTo[id], paper.proofOf(id)), commitment[merkle]);
+            assertEq(paper.packURI(id), vm.toString(paper.proofOf(id).lean));
         }
     }
 

@@ -82,6 +82,7 @@ contract EdgesTest is Fixtures {
     // ---- identity ----
 
     function test_TokenIdMatchesAnExternallyComputedVector() public {
+        _verify(alice, _proof(), PACK, "");
         paper.mint{value: PRICE}(alice, KNOWN_ID, _proof(), PACK, "");
         assertEq(paper.ownerOf(KNOWN_ID), alice);
         assertEq(paper.proofOf(KNOWN_ID).merkle, ROOT);
@@ -92,10 +93,12 @@ contract EdgesTest is Fixtures {
         p.merkle = bytes32(0);
         vm.expectRevert(EinPaperProofNFT.WrongTokenId.selector);
         paper.mint{value: PRICE}(alice, 0, p, "", "");
+        _verify(alice, p, "", "");
         paper.mint{value: PRICE}(alice, _id(p.merkle), p, "", "");
         p.merkle = bytes32(type(uint256).max);
         vm.expectRevert(EinPaperProofNFT.WrongTokenId.selector);
         paper.mint{value: PRICE}(alice, type(uint256).max, p, "", "");
+        _verify(alice, p, "", "");
         paper.mint{value: PRICE}(alice, _id(p.merkle), p, "", "");
         assertEq(paper.totalSupply(), 2);
         assertEq(paper.balanceOf(alice), 2);
@@ -106,7 +109,16 @@ contract EdgesTest is Fixtures {
         public
     {
         q.merkle = p.merkle;
+        _verify(alice, p, PACK, "");
         paper.mint{value: PRICE}(alice, _id(p.merkle), p, PACK, "");
+        vm.prank(bob);
+        vm.expectRevert(EinPaperProofNFT.PaperAlreadyMinted.selector);
+        paper.mint{value: PRICE}(bob, _id(p.merkle), q, "other", "other");
+        // Nor can the House reopen the root for a second record once it is issued.
+        bytes32 second = paper.paperCommitment(bob, q, "other", "other");
+        vm.prank(SAFE);
+        vm.expectRevert(EinPaperProofNFT.PaperAlreadyMinted.selector);
+        paper.verifyPaper(p.merkle, second);
         vm.prank(bob);
         vm.expectRevert(EinPaperProofNFT.PaperAlreadyMinted.selector);
         paper.mint{value: PRICE}(bob, _id(p.merkle), q, "other", "other");
@@ -156,6 +168,9 @@ contract EdgesTest is Fixtures {
         _mustFail(address(tiles), abi.encodeWithSelector(expand, 8, 1, wide | 92));
         // The proof tuple's narrow fields follow the merkle, lean and transaction words.
         bytes memory data = abi.encodeCall(IEinPaperProofNFT.mint, (alice, _id(ROOT), _proof(), PACK, ""));
+        IEinPaperProofNFT.Proof memory widest = _proof();
+        widest.axiomClass = 255;
+        _verify(alice, widest, PACK, "");
         _mustFail(address(paper), _setWord(data, 5, 1 << 32));
         _mustFail(address(paper), _setWord(data, 6, 1 << 8));
         assertEq(paper.totalSupply(), 0);
@@ -250,6 +265,7 @@ contract EdgesTest is Fixtures {
         paper.mint{value: 1}(alice, _id(ROOT), _proof(), PACK, "");
         vm.expectRevert(wrong);
         tiles.mint{value: 1}(alice, 7, 0, 1);
+        _verify(alice, _proof(), PACK, "");
         paper.mint(alice, _id(ROOT), _proof(), PACK, "");
         tiles.mint(alice, 7, 0, 1);
         assertEq(SAFE.balance, 0);
@@ -288,6 +304,7 @@ contract EdgesTest is Fixtures {
         address loud = address(new LoudReceiver());
         vm.expectRevert(abi.encodeWithSelector(LoudReceiver.Declined.selector, 8));
         tiles.mint{value: PRICE}(loud, 7, 0, 1);
+        _verify(loud, _proof(), PACK, "");
         vm.expectRevert(abi.encodeWithSelector(LoudReceiver.Declined.selector, _id(ROOT)));
         paper.mint{value: PRICE}(loud, _id(ROOT), _proof(), PACK, "");
         assertEq(tiles.totalSupply() + paper.totalSupply() + SAFE.balance, 0);
@@ -325,6 +342,7 @@ contract EdgesTest is Fixtures {
         Actor actor = new Actor();
         vm.deal(address(actor), PRICE);
         actor.plan(address(tiles), PRICE, abi.encodeCall(IEinTileBaseV2.mint, (bob, 7, 0, 1)));
+        _verify(address(actor), _proof(), PACK, "");
         paper.mint{value: PRICE}(address(actor), _id(ROOT), _proof(), PACK, "");
         assertTrue(actor.ok());
         _assertTile(7, 0, 1, bob);

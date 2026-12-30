@@ -16,7 +16,11 @@ contract AdversarialInvariantTest is Fixtures {
         for (uint256 i; i < 40; ++i) {
             handler.publishRow(i % 17, i, true);
         }
-        bytes4[] memory actions = new bytes4[](14);
+        // Likewise most roots have a verified record, or a paper could seldom be minted.
+        for (uint256 i; i < 10; ++i) {
+            handler.verifyPaper(i, _seed("verify", i), bytes32(i), uint32(i), uint8(i), true);
+        }
+        bytes4[] memory actions = new bytes4[](16);
         actions[0] = handler.mintPaper.selector;
         actions[1] = handler.mintTile.selector;
         actions[2] = handler.expand.selector;
@@ -32,6 +36,8 @@ contract AdversarialInvariantTest is Fixtures {
         actions[11] = handler.expand.selector;
         actions[12] = handler.expand.selector;
         actions[13] = handler.publishRow.selector;
+        actions[14] = handler.verifyPaper.selector;
+        actions[15] = handler.mintPaper.selector;
         targetContract(address(handler));
         targetSelector(FuzzSelector(address(handler), actions));
     }
@@ -75,6 +81,7 @@ contract AdversarialInvariantTest is Fixtures {
     function test_HandlerReachesSuccessAndFailureOfEveryAction() public {
         for (uint256 i; i < 150; ++i) {
             handler.publishRow(_seed("place", i), _seed("row", i), i % 5 != 0);
+            handler.verifyPaper(i, _seed("t", i), bytes32(i), uint32(i), uint8(i), i % 5 != 0);
             handler.mintPaper(_seed("a", i), i, bytes32(i), uint32(i), uint8(i), _seed("b", i));
             if (i % 10 == 0) handler.mintTile(_seed("c", i), _seed("d", i), _seed("e", i));
             handler.expand(_seed("f", i), _seed("g", i), _seed("h", i), _seed("i", i));
@@ -86,8 +93,17 @@ contract AdversarialInvariantTest is Fixtures {
             handler.setTreasuryRefuses(_seed("r", i));
             handler.sendEther(i % 2 == 0, i, _seed("s", i), abi.encode(i));
         }
-        bytes32[8] memory names =
-            [bytes32("mintPaper"), "mintTile", "expand", "publishRow", "correct", "transfer", "setFlags", "handOver"];
+        bytes32[9] memory names = [
+            bytes32("mintPaper"),
+            "mintTile",
+            "expand",
+            "publishRow",
+            "correct",
+            "transfer",
+            "setFlags",
+            "handOver",
+            "verifyPaper"
+        ];
         for (uint256 i; i < names.length; ++i) {
             assertGt(handler.succeeded(names[i]), 0, string(abi.encodePacked(names[i])));
             assertGt(handler.failed(names[i]), 0, string(abi.encodePacked(names[i])));
