@@ -3,11 +3,11 @@
   "contracts": [
     {
       "contract": "EinPaperProofNFT",
-      "constructorArgs": ["$owner", "5000000000000000"]
+      "constructorArgs": ["0x293a101c65a367263141e0f354f1c6fcd190cef3", "5000000000000000"]
     },
     {
       "contract": "EinTileBaseV2",
-      "constructorArgs": ["$owner", "5000000000000000"]
+      "constructorArgs": ["0x293a101c65a367263141e0f354f1c6fcd190cef3", "5000000000000000"]
     }
   ],
   "notes": "Both Sepolia collections start with zero supply. Each constructor sets the House Safe (0x293a101c65a367263141e0f354f1c6fcd190cef3) as initial owner, permanent treasury and 2% royalty recipient. Each mint or tile expansion costs 0.005 ETH, forwarded to the Safe in the same transaction. After deployment, the owner of EinTileBaseV2 can set the PSTAccount implementation once for ERC-6551 lookups and publish permanent CASPr neighbour rows for expansion."
